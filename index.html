@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GG Web Apps</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    display: flex; flex-direction: column;
+    height: 100vh; height: 100dvh;
+    background: #0f172a; color: #f8fafc;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 12px; background: #0b1120; border-bottom: 1px solid #334155;
+  }
+  .brand { font-weight: 800; font-size: 15px; white-space: nowrap; }
+  nav { display: flex; gap: 6px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  nav a {
+    flex: none; text-decoration: none; white-space: nowrap;
+    color: #cbd5e1; background: #1e293b; border: 1px solid #334155;
+    border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700;
+    transition: background 0.15s;
+  }
+  nav a:hover { background: #334155; }
+  nav a[aria-selected="true"] { background: #7dd3fc; border-color: #7dd3fc; color: #0f172a; }
+  .solo { flex: none; color: #94a3b8; font-size: 12px; text-decoration: none; white-space: nowrap; }
+  .solo:hover { color: #f8fafc; }
+  main { flex: 1; min-height: 0; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+  @media (max-width: 600px) {
+    .brand, .solo-label { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">GG Web Apps</div>
+  <nav role="tablist" aria-label="Apps"></nav>
+  <a class="solo" target="_blank" rel="noopener" title="Open this app by itself in a new tab"><span class="solo-label">Open alone </span>↗</a>
+</header>
+<main></main>
+<script>
+  // Each app lives unchanged in its own folder and runs in its own iframe,
+  // so their globals, styles and audio never collide.
+  const APPS = [
+    { id: 'melody',   name: 'Ariel & Baby Melody', icon: '🧜‍♀️' },
+    { id: 'tigressa', name: 'Tigressa',            icon: '🐯' },
+    { id: 'playset',  name: 'Royal Playset',       icon: '👑' },
+  ];
+
+  const nav = document.querySelector('nav');
+  const main = document.querySelector('main');
+  const solo = document.querySelector('.solo');
+  let current = null;
+
+  for (const app of APPS) {
+    const tab = document.createElement('a');
+    tab.href = '#' + app.id;
+    tab.textContent = app.icon + ' ' + app.name;
+    tab.setAttribute('role', 'tab');
+    tab.dataset.id = app.id;
+    nav.appendChild(tab);
+  }
+
+  function show() {
+    const app = APPS.find(a => a.id === location.hash.slice(1)) || APPS[0];
+    if (app.id === current) return;
+    current = app.id;
+
+    for (const tab of nav.children) {
+      tab.setAttribute('aria-selected', tab.dataset.id === app.id);
+    }
+
+    // A fresh iframe per switch fully unloads the previous app (stops its sound)
+    // and keeps iframe navigations out of the browser history.
+    const frame = document.createElement('iframe');
+    frame.src = app.id + '/';
+    frame.title = app.name;
+    frame.allow = 'autoplay; fullscreen';
+    main.replaceChildren(frame);
+
+    solo.href = app.id + '/';
+    document.title = app.name + ' · GG Web Apps';
+  }
+
+  window.addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>
